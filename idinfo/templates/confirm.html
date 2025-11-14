@@ -1,0 +1,50 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Confirm Your Details</title>
+  <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
+</head>
+<body>
+<div class="container py-5">
+  <h2 class="mb-4">Please Review Your Information</h2>
+
+  <table class="table table-bordered">
+    <tr><th>First Name</th><td>{{ fname }}</td></tr>
+    <tr><th>Middle Name</th><td>{{ mname }}</td></tr>
+    <tr><th>Last Name</th><td>{{ lname }}</td></tr>
+    <tr><th>Suffix</th><td>{{ suffix }}</td></tr>
+    <tr><th>Department</th><td>{{ department }}</td></tr>
+    <tr><th>Block</th><td>{{ block }}</td></tr>
+    <tr><th>Gender</th><td>{{ gender }}</td></tr>
+    <tr><th>Address</th><td>{{ address }}</td></tr>
+    <tr><th>Emergency Contact Name</th><td>{{ ecname }}</td></tr>
+    <tr><th>Emergency Contact Number</th><td>{{ ecnum }}</td></tr>
+    <tr><th>ID Picture</th><td><img src="{{ picture_preview }}" style="max-height:150px;"></td></tr>
+    <tr><th>Signature</th><td><img src="{{ signature_data }}" style="max-height:150px;"></td></tr>
+  </table>
+
+  <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    <!-- Pass all the same values as hidden inputs so they persist -->
+    {% for key, value in form_data.items %}
+      <input type="hidden" name="{{ key }}" value="{{ value }}">
+    {% endfor %}
+    <input type="hidden" name="step" value="confirm">
+
+    <div class="form-check mb-3">
+      <input class="form-check-input" type="checkbox" id="agree" name="agree" required>
+      <label class="form-check-label" for="agree">
+        I confirm that the information provided is correct. The school will not be responsible for any errors.
+      </label>
+    </div>
+
+    <div class="text-center">
+      <button type="submit" class="btn btn-success px-5">Final Submit</button>
+    </div>
+  </form>
+
+</div>
+</body>
+</html>

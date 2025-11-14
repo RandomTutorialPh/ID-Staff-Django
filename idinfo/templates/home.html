@@ -1,0 +1,251 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Responsive Form</title>
+  <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet" />
+</head>
+<body>
+  <div class="container py-5">
+    <!-- Logo -->
+    <div class="text-center mb-4">
+      <img src="{% static 'img/whstac.png' %}" alt="Logo" class="img-fluid" style="max-height: 120px;" />
+    </div>
+
+    <!-- Personal Information -->
+    <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+      <fieldset class="border p-4 mb-4 rounded">
+        <legend class="w-auto px-2">Personal Information</legend>
+
+        <div class="row mb-3">
+          <div class="col-md-4">
+            <label for="fname" class="form-label">First Name</label>
+            <input type="text" class="form-control" id="fname" name="fname" required />
+          </div>
+          <div class="col-md-4">
+            <label for="mname" class="form-label">Middle Name</label>
+            <input 
+              type="text" 
+              class="form-control" 
+              id="mname" 
+              name="mname" 
+              required 
+            />
+            <small class="text-muted">If you don't have a middle name, just put a dot (.)</small>
+          </div>
+          <div class="col-md-4">
+            <label for="lname" class="form-label">Last Name</label>
+            <input type="text" class="form-control" id="lname" name="lname" required />
+          </div>
+          <div class="col-md-4 mt-3">
+            <label for="suffix" class="form-label">Suffix</label>
+            <select class="form-select" id="suffix" name="suffix">
+              <option value="">None</option>
+              <option value="Jr">Jr.</option>
+              <option value="Sr">Sr.</option>
+              <option value="I">I</option>
+              <option value="II">II</option>
+              <option value="III">III</option>
+              <option value="IV">IV</option>
+              <option value="V">V</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Department & Position -->
+        <div class="mb-3">
+          <label for="department" class="form-label">Department</label>
+          <select class="form-select" id="department" name="department" required>
+            <option value="">Select Department</option>
+            <option value="Admin Office">Admin Office</option>
+            <option value="Assessment Office">Assessment Office</option>
+            <option value="Diploma Office">Diploma Office</option>
+            <option value="SHS Office">SHS Office</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label for="position" class="form-label">Position</label>
+          <input type="text" class="form-control" id="position" name="position" placeholder="Enter Position" required />
+        </div>
+
+        <div class="mb-3">
+          <label for="address" class="form-label">Address</label>
+          <input type="text" class="form-control" id="address" name="address" required />
+        </div>
+      </fieldset>
+
+      <!-- Emergency Contact -->
+      <fieldset class="border p-4 mb-4 rounded">
+        <legend class="w-auto px-2">In Case of Emergency</legend>
+
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label for="ecname" class="form-label">Name</label>
+            <input
+              type="text"
+              class="form-control"
+              id="ecname"
+              name="ecname"
+              pattern="^[A-Za-zÀ-ÿ\s.]+$"
+              title="Please enter letters, spaces, or periods only"
+              required
+              oninput="this.value = this.value.replace(/[^A-Za-zÀ-ÿ\s.]/g, '')"
+            />
+          </div>
+          <div class="col-md-6">
+            <label for="ecno" class="form-label">Contact Number</label>
+            <input
+              type="tel"
+              class="form-control"
+              id="ecno"
+              name="ecno"
+              pattern="^[0-9]{11}$"
+              maxlength="11"
+              inputmode="numeric"
+              required
+            />
+            <div class="form-text">Enter a valid 11-digit number (e.g., 09123456789)</div>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- ID Picture Upload -->
+      <fieldset class="border p-4 mb-4 rounded">
+        <legend class="w-auto px-2">Upload ID Picture</legend>
+
+        <div class="mb-3">
+          <label for="id_picture" class="form-label">Upload Formal ID Picture</label>
+          <input class="form-control" type="file" id="id_picture" name="id_picture" accept="image/*" required/>
+          <div class="form-text">
+            Please upload a formal photo in <strong>formal attire</strong> with a <strong>white background</strong>.
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Signature -->
+      <fieldset class="border p-4 mb-4 rounded">
+        <legend class="w-auto px-2">Signature</legend>
+        <div class="mb-3 text-center">
+          <canvas id="signature-pad" style="width: 100%; height: 200px; border: 1px solid #000; background: #fff;"></canvas>
+        </div>
+        <div class="text-center mb-3">
+          <button type="button" class="btn btn-secondary me-2" onclick="clearSignature()">Clear</button>
+          <button type="button" class="btn btn-success" onclick="saveSignature()">Save</button>
+        </div>
+        <div class="text-center">
+          <img id="signature-image" style="max-width: 100%; border: 1px dashed #ccc;" />
+        </div>
+      </fieldset>
+
+      <!-- Agreement Checkbox -->
+      <div class="form-check mb-4">
+        <input class="form-check-input" type="checkbox" id="agreement" name="agreement" required>
+        <label class="form-check-label" for="agreement">
+          I confirm that all the data I have entered is correct, and the school will not be responsible for any incorrect information on the ID.
+        </label>
+      </div>
+
+      <!-- Hidden input for signature -->
+      <input type="hidden" name="signature_data" id="signature-data" required/>
+
+      <!-- Submit Button -->
+      <div class="text-center">
+        <button type="submit" class="btn btn-primary px-5">Submit</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+
+  <!-- Signature Pad Script -->
+  <script>
+    const canvas = document.getElementById('signature-pad');
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+
+    function resizeCanvas() {
+      const width = canvas.offsetWidth;
+      const height = 200;
+      const ratio = window.devicePixelRatio || 1;
+
+      canvas.width = width * ratio;
+      canvas.height = height * ratio;
+
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.scale(ratio, ratio);
+      canvas.style.height = height + "px";
+    }
+
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    canvas.addEventListener('mousedown', (e) => {
+      drawing = true;
+      ctx.beginPath();
+      ctx.moveTo(e.offsetX, e.offsetY);
+    });
+
+    canvas.addEventListener('mousemove', (e) => {
+      if (!drawing) return;
+      ctx.lineTo(e.offsetX, e.offsetY);
+      ctx.stroke();
+    });
+
+    canvas.addEventListener('mouseup', () => drawing = false);
+    canvas.addEventListener('mouseleave', () => drawing = false);
+
+    canvas.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      const touch = e.touches[0];
+      ctx.beginPath();
+      ctx.moveTo(touch.clientX - rect.left, touch.clientY - rect.top);
+      drawing = true;
+    });
+
+    canvas.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      if (!drawing) return;
+      const rect = canvas.getBoundingClientRect();
+      const touch = e.touches[0];
+      ctx.lineTo(touch.clientX - rect.left, touch.clientY - rect.top);
+      ctx.stroke();
+    });
+
+    canvas.addEventListener('touchend', () => drawing = false);
+
+    function clearSignature() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      document.getElementById('signature-data').value = '';
+      document.getElementById('signature-image').src = '';
+    }
+
+    function saveSignature() {
+      const dataURL = canvas.toDataURL('image/png');
+      document.getElementById('signature-data').value = dataURL;
+      document.getElementById('signature-image').src = dataURL;
+    }
+
+    document.querySelector('form').addEventListener('submit', function (e) {
+      const signatureData = document.getElementById('signature-data').value;
+      const agreementChecked = document.getElementById('agreement').checked;
+
+      if (!agreementChecked) {
+        alert('You must confirm that all information is correct before submitting.');
+        e.preventDefault();
+        return false;
+      }
+
+      if (!signatureData || signatureData.trim() === '') {
+        alert('Please provide your signature before submitting.');
+        e.preventDefault();
+        return false;
+      }
+    });
+  </script>
+</body>
+</html>
